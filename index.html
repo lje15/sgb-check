@@ -417,7 +417,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.11.27.3</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.11.30.1</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -539,7 +539,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.11.27.3 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.11.30.1 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -2106,7 +2106,7 @@ function overflowIndex(text, limit) {
 var DEFAULT_SETTINGS = {
   okEnglish: ['AI'], enVer: 2,
   allowEnglish: ['CEO', 'PD', 'UCC', 'IT', 'POP', 'CF', 'TV', 'PAPS', 'SNS', 'PPT'],
-  schoolNames: ['강릉제일고등학교', '강릉제일고', '제일고'],
+  schoolNames: ['강릉제일고등학교', '강릉제일고', '제일고', '용봉제', '정기전'], schoolVer: 2,
   regionNames: ['강릉'], regionVer: 2,
   commaCheck: false, studentImCheck: false,
   pastCheck: false,            /* 과거형 연결 어미(~했으며) 점검. 기본은 하지 않음 */           /* 쉼표 점검. 기본은 하지 않음 */
@@ -2384,6 +2384,20 @@ var NEG_BEHAVIOR = ['무단결석', '무단지각', '무단조퇴', '무단결�
 /* 수업 주제로도 흔히 쓰이는 낱말: 교과세특에서는 빼고 창체, 행특에서만 확인 */
 var NEG_TOPIC = ['학교폭력', '폭력', '욕설', '흡연', '음주', '절도', '따돌림', '불량', '부정적', '충동적', '공격적', '예민', '이기적', '고집', '불만', '갈등', '다툼', '싸움', '말썽', '불안정', '기복', '실패'];
 var NEG_AFTER = { '지각': /^\s?(변동|판|운동|구조|평형|열류|의 ?(구조|변동|운동|두께|형성)|[이을] ?형성|과 ?(맨틀|원시|핵|해양|대기))/ };
+/* 자주 쓰는 영문 약어의 우리말 (국립국어원 다듬은 말, 표준 용어 기준) */
+var EN_KO = { LED: ['발광 다이오드'], OLED: ['유기 발광 다이오드'], LCD: ['액정 디스플레이'], IOT: ['사물 인터넷'], VR: ['가상 현실'], AR: ['증강 현실'], GPS: ['위성 위치 확인 시스템', '위치 정보'], DNA: ['유전자', '디옥시리보핵산'], RNA: ['리보핵산'], CPU: ['중앙 처리 장치'], GPU: ['그래픽 처리 장치'], USB: ['이동식 저장 장치'], QR: ['정보무늬'], UI: ['사용자 환경'], UX: ['사용자 경험'], DIY: ['손수 제작'], GDP: ['국내 총생산'], ESG: ['환경 사회 지배 구조'], UN: ['국제 연합'], WHO: ['세계 보건 기구'], OECD: ['경제 협력 개발 기구'], PET: ['페트'], API: ['응용 프로그램 인터페이스'], OS: ['운영 체제'], CHATGPT: ['생성형 인공지능'], GPT: ['생성형 인공지능'], CCTV: ['폐쇄 회로 텔레비전'], PH: ['수소 이온 농도'], MBTI: ['성격 유형 검사'], HP: ['체력'], MP: ['마력'], NPC: ['게임 속 등장인물'] };
+/* 영문 뒤 조사를 우리말 받침에 맞게 고치기: LED로 → 발광 다이오드로 */
+var PARTICLES = [['을', '를'], ['이', '가'], ['은', '는'], ['과', '와'], ['으로', '로']];
+function koWithParticle(ko, after) {
+  for (var i = 0; i < PARTICLES.length; i++) {
+    var p = PARTICLES[i], hit = after.indexOf(p[0]) === 0 ? p[0] : after.indexOf(p[1]) === 0 ? p[1] : null;
+    if (!hit) continue;
+    var j = jong(ko.charAt(ko.length - 1)), use = j > 0 ? p[0] : p[1];
+    if (p[0] === '으로' && j === 8) use = '로';   /* ㄹ 받침 뒤는 '로' */
+    return { text: ko + use, len: hit.length };
+  }
+  return { text: ko, len: 0 };
+}
 var UNIT_KO = { m: '미터', cm: '센티미터', mm: '밀리미터', km: '킬로미터', nm: '나노미터', g: '그램', kg: '킬로그램', mg: '밀리그램', l: '리터', ml: '밀리리터', kl: '킬로리터', hz: '헤르츠', khz: '킬로헤르츠', mhz: '메가헤르츠', ghz: '기가헤르츠', db: '데시벨', w: '와트', kw: '킬로와트', kwh: '킬로와트시', v: '볼트', a: '암페어', ma: '밀리암페어', mol: '몰', s: '초', ms: '밀리초', min: '분', h: '시간', n: '뉴턴', j: '줄', kj: '킬로줄', kcal: '킬로칼로리', cal: '칼로리', pa: '파스칼', hpa: '헥토파스칼', kpa: '킬로파스칼', gb: '기가바이트', mb: '메가바이트', kb: '킬로바이트', tb: '테라바이트', byte: '바이트', bit: '비트', ppm: '피피엠', lux: '럭스', m2: '제곱미터', m3: '세제곱미터', cc: '시시', ha: '헥타르', ton: '톤', 'km/h': '시속 킬로미터', d: '차원' };
 var SYM_KO = { '℃': '도', '°': '도', '㎝': '센티미터', '㎜': '밀리미터', '㎞': '킬로미터', '㎏': '킬로그램', '㎎': '밀리그램', '㎖': '밀리리터', 'ℓ': '리터', '㎡': '제곱미터', '㎥': '세제곱미터', '㎾': '킬로와트', '％': '퍼센트', '%': '퍼센트' };
 var MATH_SYM = '+-=<>×÷±√π∞^≤≥≠≒∑∫∠△□∴∵≡∝*/·';
@@ -2413,6 +2427,23 @@ var BAN = [
   [['기상청', '통계청', '질병관리청', '경찰청', '소방청', '산림청', '특허청', '관세청', '국세청', '고용노동부', '보건복지부', '환경부', '국토교통부', '외교부', '국방부', '과학기술정보통신부', '산업통상자원부', '여성가족부', '문화체육관광부', '농림축산식품부', '해양수산부', '행정안전부', '기획재정부', '법무부', '국제에너지기구', '세계보건기구', '세계기상기구', '세계은행', '국제통화기금', '유엔', '국제연합', '유니세프', '유네스코', '그린피스', '적십자', '한국은행', '퓨리서치', '미국해양대기청', '항공우주국'], 'fix', '구체적인 기관명', '구체적인 기관명 대신 기관 성격으로 쓰기 (예: 기상 관련 기관)'],
   [['교외'], 'check', '교외 활동', '교외 기관의 상과 교외 대회는 기재 불가. 맥락 확인']
 ];
+/* 브랜드명, 도구 이름의 일반 명칭 후보 */
+var GENERIC_KO = {
+  '포켓몬': ['게임 캐릭터', '게임 속 캐릭터'], '닌텐도': ['게임기', '게임 회사'], '레고': ['조립 블록', '블록 장난감'],
+  '유튜브': ['동영상 공유 서비스', '동영상 플랫폼'], '인스타그램': ['사회 관계망 서비스'], '페이스북': ['사회 관계망 서비스'], '트위터': ['사회 관계망 서비스'], '틱톡': ['짧은 동영상 공유 서비스', '사회 관계망 서비스'],
+  '카카오톡': ['메신저', '모바일 메신저'], '디스코드': ['음성 채팅 프로그램', '메신저'], '줌 회의': ['화상 회의'], '웨일': ['웹 브라우저'],
+  '챗지피티': ['생성형 인공지능', '인공지능 챗봇'], '뤼튼': ['생성형 인공지능'], '클로바': ['생성형 인공지능'], '제미나이': ['생성형 인공지능'],
+  '아이폰': ['스마트폰'], '갤럭시': ['스마트폰'], '아이패드': ['태블릿'], '맥북': ['노트북'],
+  '넷플릭스': ['온라인 동영상 서비스'], '왓챠': ['온라인 동영상 서비스'], '구글': ['검색 엔진', '인터넷 검색'], '네이버': ['포털 사이트', '인터넷 검색'],
+  '쿠팡': ['온라인 쇼핑몰'], '배달의민족': ['배달 앱'], '당근마켓': ['중고 거래 앱'],
+  '삼성': ['국내 기업'], '엘지': ['국내 기업'], '에스케이': ['국내 기업'], '현대자동차': ['자동차 기업'], '현대차': ['자동차 기업'], '테슬라': ['전기 자동차 기업'], '엔비디아': ['반도체 기업'], '마이크로소프트': ['소프트웨어 기업'], '오픈에이아이': ['인공지능 기업'],
+  '디즈니': ['애니메이션 제작사'], '나이키': ['스포츠 용품 기업'], '스타벅스': ['커피 전문점'], '맥도날드': ['패스트푸드점'], '코카콜라': ['탄산음료'], '이마트': ['대형 마트'], '다이소': ['생활용품점'], '올리브영': ['화장품 판매점'],
+  '캔바': ['디자인 도구', '웹 기반 디자인 도구'], '미리캔버스': ['디자인 도구', '웹 기반 디자인 도구'], '망고보드': ['디자인 도구', '웹 기반 디자인 도구'], '패들렛': ['온라인 게시판'],
+  '띵커벨': ['온라인 퀴즈 도구'], '카훗': ['온라인 퀴즈 도구'], '퀴즈앤': ['온라인 퀴즈 도구'], '멘티미터': ['실시간 설문 도구'], '클래스카드': ['단어 학습 도구'],
+  '구글어스': ['위성 지도 프로그램'], '구글 어스': ['위성 지도 프로그램'], '구글 클래스룸': ['온라인 학습 공간'], '구글 폼': ['온라인 설문지'], '노션': ['협업 문서 도구'],
+  '지오지브라': ['수학 소프트웨어', '동적 기하 소프트웨어'], '알지오매스': ['수학 소프트웨어', '동적 기하 소프트웨어'], '데스모스': ['그래프 그리기 도구', '수학 소프트웨어'],
+  '마인크래프트': ['블록 쌓기 게임', '샌드박스 게임'], '로블록스': ['게임 제작 플랫폼']
+};
 var UNIV_RE = /[가-힣]{2,}(대학교|과학기술원)/g;
 var SCHOOL_RE = /[가-힣]{2,}(고등학교|중학교|초등학교|여고|여중)(?![가-힣])/g;
 
@@ -2696,6 +2727,13 @@ function checkText(text, area, settings) {
     if (UNITS.indexOf(lw) >= 0 && (lw.length >= 2 || /[0-9]\s?$/.test(text.slice(Math.max(0, s - 2), s))) && /[0-9]\s?$/.test(text.slice(Math.max(0, s - 2), s))) { add(s, e, 'fix', '단위 기호', "단위 기호 '" + m[0] + "' 대신 한글로 쓰기" + (UNIT_KO[lw] ? " (예: " + UNIT_KO[lw] + ")" : ''), UNIT_KO[lw] || null); return; }
     if (/^(python|java|javascript|arduino|scratch|entry|html|css|colab|jupyter|microbit)$/.test(raw.toLowerCase())) { add(s, e, 'fix', '기재 불가', "구체적 도구 명칭: '" + m[0] + "' 대신 '" + (/arduino|microbit/i.test(raw) ? '일반 명칭' : /colab|jupyter/i.test(raw) ? '컴퓨터 소프트웨어' : '프로그래밍 언어') + "'로 쓰기", /arduino|microbit/i.test(raw) ? null : /colab|jupyter/i.test(raw) ? '컴퓨터 소프트웨어' : '프로그래밍 언어'); return; }
     if (/^[A-Z][a-z]+$/.test(raw)) return; /* 대문자로 시작하는 영문은 도서명, 인물명으로 보고 넘어감 */
+    var ko = EN_KO[up.replace(/-/g, '')];
+    if (ko) {
+      var pa = koWithParticle(ko[0], text.slice(e)), pe = e + pa.len;
+      add(s, pe, 'fix', '영어', "영문 '" + m[0] + "'. 우리말로 바꾸어 쓰기 (예: " + ko.join(', ') + ")", pa.text);
+      if (ko.length > 1) issues[issues.length - 1].alts = ko.map(function (k) { return koWithParticle(k, text.slice(e)).text; });
+      return;
+    }
     add(s, e, 'fix', '영어', "영문 '" + m[0] + "'. 한글로 바꾸어 쓰기");
   });
 
@@ -2848,10 +2886,23 @@ function checkText(text, area, settings) {
     var isEnd = after === '' || /^[.!?\n]/.test(after);
     if (!isEnd) return;   /* 문장 끝 서술어가 아니면 넘어감 */
     var al = altsFor(c.w + tail);
+    /* 흥미를 느낌, 관심을 느낌, 재미를 느낌: 목적어까지 묶어 교사가 본 모습으로 */
+    var obj = /^(느꼈|느낌|느끼게)/.test(c.w) && text.slice(0, c.s).match(/(흥미|관심|재미|호기심)(를|을) ?$/);
+    if (obj) {
+      var os = c.s - obj[0].length;
+      add(os, c.e + tail.length, 'fix', '학생 시점', "'" + text.slice(os, c.e + tail.length) + "'은 학생의 속마음. 교사가 본 모습으로 고쳐 쓰기 (예: 흥미를 보임, 관심을 넓힘. 또는 '~하는 등 ~하려는 태도가 돋보임'처럼 교사의 평가로 맺기)");
+      issues[issues.length - 1].alts = ['흥미를 보임', '관심을 보임', '관심을 넓힘', '흥미를 바탕으로 탐구를 이어감'];
+      return;
+    }
     add(c.s, c.e + tail.length, 'fix', '학생 시점', c.school ? '학교 지정 변경 낱말로 문장을 맺음. 관찰하는 교사 입장의 서술로 바꾸기' : '학생 입장의 어미(느낌, 생각, 다짐)로 문장을 맺음. 교사가 관찰한 행동으로 고쳐 쓰기');
     if (al) issues[issues.length - 1].alts = al;
   });
 
+  /* ~을 흥미롭게 받아들임: 학생이 속으로 받아들인 것을 단정한 서술 */
+  each(/(을|를) ?(흥미롭게|재미있게|인상 ?깊게|의미 ?있게|뜻깊게) ?(받아들임|받아들였음|여김|여겼음)(?=\s*[.!?]|\s*$)/g, function (m) {
+    add(m.index, m.index + m[0].length, 'fix', '학생 시점', "'" + m[0].replace(/^(을|를) ?/, '') + "'은 학생의 속마음을 단정한 서술. 교사가 본 모습으로 고쳐 쓰기");
+    issues[issues.length - 1].alts = ['에 흥미를 보임', '에 관심을 보임', m[1] + ' 확인하고 흥미를 보임'];
+  });
   /* 깨달음을 얻음, 교훈을 얻음, 감동을 받음: 학생의 속마음을 단정한 표현으로 문장을 맺은 경우 */
   each(/(깨달음|교훈|감동|감명|영감|울림|보람)(을|를)? ?(얻|받)(음|었음|았음|게 됨|게 되었음)(?=\s*[.!?]|\s*$)/g, function (m) {
     add(m.index, m.index + m[0].length, 'fix', '학생 시점', "'" + m[0] + "'은 학생의 속마음을 단정한 학생 입장의 서술. 교사가 관찰한 행동으로 고쳐 쓰기 (예: 깨달은 점을 발표함)");
@@ -2876,6 +2927,14 @@ function checkText(text, area, settings) {
 
   /* 8. 기재 불가 */
   BAN.forEach(function (b) { words(b[0], b[1], '기재 불가', function (w) { return b[2] + ': ' + b[3]; }); });
+  /* 브랜드명, 도구 이름에 일반 명칭 후보 달기 (뒤 조사도 받침에 맞게) */
+  issues.forEach(function (x) {
+    var g = x.cat === '기재 불가' && GENERIC_KO[x.word]; if (!g) return;
+    var after = text.slice(x.e), pa = koWithParticle(g[0], after);
+    x.msg = x.msg.replace(/ \(예: [^)]*\)$/, '') + ' (예: ' + g.join(', ') + ')';
+    x.alts = g.map(function (k) { return koWithParticle(k, after).text; });
+    x.e += pa.len; x.word = text.slice(x.s, x.e);
+  });
   /* 프로그래밍 언어, 기기, 개발 방식의 구체적 이름 */
   each(/(파이썬|자바스크립트|자바(?![섬스])|씨언어|C언어|스크래치|엔트리|앱 ?인벤터|코랩|주피터|아두이노|라즈베리 ?파이|마이크로비트|바이브 ?코딩)/g, function (m) {
     var w = m[0], dev = /아두이노|라즈베리|마이크로비트/.test(w), vibe = /바이브/.test(w), tool = /코랩|주피터/.test(w);
@@ -3105,7 +3164,7 @@ var store = {
 
 /* ---------- 상태 ---------- */
 var S = {
-  settings: (function () { var sv = store.get('sgb-settings-v1', {}) || {}, st = Object.assign({}, DEFAULT_SETTINGS, sv); st.enVer = sv.enVer; st.regionVer = sv.regionVer; if (!st.commaChosen) st.commaCheck = false; if (st.enVer !== 2) { st.okEnglish = ['AI']; st.allowEnglish = (st.allowEnglish || []).filter(function (w) { return String(w).trim().toUpperCase() !== 'AI'; }); st.enVer = 2; } if (st.regionVer !== 2) { st.regionNames = DEFAULT_SETTINGS.regionNames.slice(); st.regionVer = 2; } if (sv.enVer !== 2 || sv.regionVer !== 2) store.set('sgb-settings-v1', st); return st; })(),
+  settings: (function () { var sv = store.get('sgb-settings-v1', {}) || {}, st = Object.assign({}, DEFAULT_SETTINGS, sv); st.enVer = sv.enVer; st.regionVer = sv.regionVer; st.schoolVer = sv.schoolVer; if (st.schoolVer !== 2) { st.schoolNames = (st.schoolNames || []).concat(['용봉제', '정기전'].filter(function (w) { return (st.schoolNames || []).indexOf(w) < 0; })); st.schoolVer = 2; } if (!st.commaChosen) st.commaCheck = false; if (st.enVer !== 2) { st.okEnglish = ['AI']; st.allowEnglish = (st.allowEnglish || []).filter(function (w) { return String(w).trim().toUpperCase() !== 'AI'; }); st.enVer = 2; } if (st.regionVer !== 2) { st.regionNames = DEFAULT_SETTINGS.regionNames.slice(); st.regionVer = 2; } if (sv.enVer !== 2 || sv.regionVer !== 2 || sv.schoolVer !== 2) store.set('sgb-settings-v1', st); return st; })(),
   ignore: store.get('sgb-ignore-v1', []),
   recs: [], fileName: '', open: {}, dec: {},
   sim: null, thrO: store.get('sgb-thrO', 15), thrS: store.get('sgb-thrS', 0.75), rel: store.get('sgb-rel', true), selPair: null
@@ -4080,7 +4139,7 @@ $('#oneSubj').addEventListener('change', function () { var g = guessGroup(this.v
 function importSettings(d) {
   if (!d || !d.sgbSettings || !d.settings) throw new Error('설정 파일이 아님');
   if (!confirm('지금 설정을 불러온 설정 파일의 내용으로 바꿀까요?')) return;
-  var st = Object.assign({}, DEFAULT_SETTINGS, d.settings); st.enVer = 2; st.regionVer = 2; st.commaChosen = true;
+  var st = Object.assign({}, DEFAULT_SETTINGS, d.settings); st.enVer = 2; st.regionVer = 2; st.schoolVer = 2; st.commaChosen = true;
   S.settings = st; saveSettings(); renderRules(); S.recs.forEach(recheck); if (S.recs.length) renderFile(); runOne();
   if (window.__sgbMineRefresh) window.__sgbMineRefresh();
   toast('설정을 불러옴');
