@@ -417,7 +417,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.17.1</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -539,7 +539,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.12.17.1 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.12.24 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -3798,6 +3798,48 @@ function pairQuotes(text, list) {
   });
   return out;
 }
+/* 한 건이 여러 줄로 갈라지는 것 합치기
+   1) 짝을 이루는 괄호, 꺾쇠: <사색의 운동회> → 한 줄
+   2) 같은 사유의 지적이 영문, 숫자, 공백만 사이에 두고 이어질 때: This is me → 한 줄 */
+var OPEN_CL = { '<': '>', '〈': '〉', '《': '》', '「': '」', '『': '』', '[': ']', '【': '】' };
+function mergeRuns(text, list) {
+  list = list.slice().sort(function (p, q) { return p.s - q.s; });
+  var out = [], used = {};
+  list.forEach(function (x, i) {
+    if (used[i] || x.s < 0) { if (!used[i]) out.push(x); return; }
+    var ch = text.slice(x.s, x.e);
+    if (x.e - x.s === 1 && OPEN_CL[ch]) {
+      for (var j = i + 1; j < list.length; j++) {
+        var y = list[j]; if (used[j] || y.s < 0) continue;
+        if (y.s - x.e > 60 || /[.]\s/.test(text.slice(x.e, y.s))) break;
+        if (y.e - y.s === 1 && text[y.s] === OPEN_CL[ch]) {
+          used[j] = 1;
+          var inner = text.slice(x.e, y.s);
+          out.push({ s: x.s, e: y.e, word: text.slice(x.s, y.e), cat: x.cat, sev: x.sev, msg: x.msg, st: x.st, k: x.k, fix: inner });
+          return;
+        }
+      }
+    }
+    var cur = x, rs = reasonOf(x);
+    for (var k = i + 1; k < list.length; k++) {
+      var z = list[k]; if (used[k] || z.s < 0) continue;
+      if (reasonOf(z) !== rs) { if (z.s < cur.e) continue; break; }
+      if (z.s >= cur.e) { var gap = text.slice(cur.e, z.s); if (gap.length > 3 || !/^[\sA-Za-z0-9'\-]*$/.test(gap)) break; }
+      used[k] = 1;
+      cur = Object.assign({}, cur, { e: Math.max(cur.e, z.e), fix: null, alts: null });
+    }
+    /* 영어: 대문자로 시작해 지적에서 빠진 앞뒤 영문 낱말도 함께 묶기 (This is me) */
+    if (rs === '영어 사용 지양') {
+      var ns = cur.s, ne = cur.e, mm;
+      while ((mm = text.slice(Math.max(0, ns - 30), ns).match(/[A-Za-z][A-Za-z'\-]*\s+$/))) ns -= mm[0].length;
+      while ((mm = text.slice(ne, ne + 30).match(/^\s+[A-Za-z][A-Za-z'\-]*/))) ne += mm[0].length;
+      if (ns !== cur.s || ne !== cur.e) cur = Object.assign({}, cur, { s: ns, e: ne, fix: null, alts: null });
+    }
+    if (cur !== x) cur.word = text.slice(cur.s, cur.e);
+    out.push(cur);
+  });
+  return out;
+}
 function detailOf(text, x, limit) {
   if (x.cat === '분량') return '현재 ' + fmt(bytesOf(text)) + 'Byte, 기준 ' + fmt(limit) + 'Byte보다 ' + fmt(bytesOf(text) - limit) + 'Byte 많음';
   if (x.s < 0) return x.msg;
@@ -3859,7 +3901,7 @@ $('#btnExport').onclick = function () {
     var item = AREA_ITEM[r.area] + (r.grade ? '(' + r.grade + ')' : '');
     /* 같은 구절에 걸린 지적은 한 줄로 합침 */
     var rowsR = [], byPhrase = {};
-    pairQuotes(r.text, r.res.issues.filter(function (x) { return x.st === 'req'; })).forEach(function (x) {
+    mergeRuns(r.text, pairQuotes(r.text, r.res.issues.filter(function (x) { return x.st === 'req'; }))).forEach(function (x) {
       var d = detailOf(r.text, x, r.res.limit), key = d.split(' ➔ ')[0], rs = reasonOf(x);
       if (byPhrase[key]) {
         var row = byPhrase[key];
