@@ -410,6 +410,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
 .mtab:not(.on) .ph{color:var(--faint)}
 @media (max-width:700px){.mtab .ph{font-size:10.5px}}
 .mtab .ph mark.hl{background:linear-gradient(transparent 22%,#ffc4cf 22%,#ffc4cf 90%,transparent 90%);color:inherit;padding:0 4px;margin:0 2px;font-size:13.5px;font-weight:800}.mtab:not(.on) .ph mark.hl{background:linear-gradient(transparent 22%,#ffe0e6 22%,#ffe0e6 90%,transparent 90%)}
+.caution{margin:18px 0 6px;padding:12px 16px;border:1.5px solid #e0574f;border-radius:10px;background:#fff4f3;font-size:14px;line-height:1.65;color:var(--ink)}.caution b{display:block;color:#c9443c;font-size:15px;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -417,7 +418,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.4</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.6</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -478,12 +479,13 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
       </div>
       <div class="step s3">
         <div class="no">3</div><div class="t">결과 엑셀 받기</div>
-        <div class="d">첫 시트 「구글시트 붙여넣기」는 학교 점검 시트와 같은 칸 순서(반, 번호, 성명, 항목, 과목명, 세부내용, 사유). 수정 요청으로 표시한 것만 담김.</div>
+        <div class="d">첫 시트 「구글시트 붙여넣기」는 학교 점검 시트와 같은 칸 순서(반, 번호, 성명, 항목, 과목명, 세부내용, 사유). 수정 요청으로 표시한 것만 담김. <b>옮기기 전에 꼭 확인해 주세요.</b></div>
         <button class="btn primary" id="btnExport" disabled>점검 결과 엑셀</button>
         <button class="btn ghost" id="btnWork" disabled style="width:100%;margin-top:8px">작업 파일 저장 (.json)</button>
         <div class="lbl" id="sessNote" style="margin-top:6px">고친 내용과 처리 표시는 이 브라우저에 자동 저장. 다른 PC에서 이어 하려면 작업 파일을 저장한 뒤 그 PC에서 올리기.</div>
       </div>
     </div>
+    <div class="caution"><b>꼭 확인하신 뒤 옮겨 주세요</b>이 프로그램은 내장된 규칙과 낱말 목록만으로 점검하기 때문에 문맥은 확인하지 못합니다. 잡힌 것 가운데에는 실제로 문제없는 것도 많습니다. 결과를 그대로 복사해 붙이지 마시고, 구글시트로 옮기기 전에 지적을 하나씩 확인하신 뒤 고쳐야 할 것만 수정 요청으로 남겨 주세요.</div>
     <div id="fileOut"><div class="empty">나이스에서 받은 엑셀 파일을 올리면 여기에 결과가 나타납니다.</div></div>
   </section>
 
@@ -539,7 +541,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.12.24.4 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.12.24.6 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -3541,6 +3543,8 @@ function showResume() {
 function recKeyOf(r) { return [r.sid, r.name, r.area, r.subject || '', r.grade || ''].join('|'); }
 function decorate(r) {
   var res = r.res, seen = {}, dec = S.dec[recKeyOf(r)] || {};
+  /* 나이스에서 받은 기록은 이미 분량 안에 들어간 것이므로 분량은 짚지 않음 */
+  res.issues = res.issues.filter(function (x) { return x.cat !== '분량'; });
   res.issues.forEach(function (x) {
     var b = x.cat + '|' + x.word; seen[b] = (seen[b] || 0) + 1; x.k = b + '|' + seen[b];
     x.st = dec[x.k] || (x.sev === 'fix' ? 'req' : 'none');
