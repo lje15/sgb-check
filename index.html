@@ -417,7 +417,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.2</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -465,7 +465,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
           <li><b>학급담임</b> 메뉴의 <b>학교생활기록부</b></li>
           <li>위쪽 단계에서 <b>학생부 항목별 조회</b></li>
           <li>학년도, 학년, 반 선택</li>
-          <li>왼쪽 목록 <b>교과학습발달상황</b>의 <b>세부능력및특기사항</b></li>
+          <li>왼쪽 목록 <b>교과학습발달상황</b>의 <b>세부능력및특기사항(현재학년)</b>. 「(현재학년)」이 붙은 것으로 받아야 제대로 점검됨</li>
           <li>보기 화면 위쪽 <b>저장</b> 단추(디스크 모양)로 엑셀 파일 저장</li>
         </ol>
         <div class="d">창체(자율, 동아리, 진로)는 왼쪽 목록 <b>창의적체험활동</b>의 <b>창의적체험활동(현재학년)</b>, 행특은 <b>행동특성및종합의견</b>의 <b>행동특성및종합의견(현재학년)</b>을 골라 같은 방법으로 내려받기.</div>
@@ -539,7 +539,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.12.24 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.12.24.2 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -3229,8 +3229,8 @@ function issueTable(issues, withApply, withState) {
     h += '<tr data-i="' + i + '"' + (withState && x.st === 'ok' ? ' class="okrow"' : '') + '>' + (withState ? '<td class="c0"><select class="stsel" data-st="' + i + '">' +
       (x.sev === 'check' ? '<option value="none"' + (x.st === 'none' ? ' selected' : '') + '>검토 전</option>' : '') +
       '<option value="req"' + (x.st === 'req' ? ' selected' : '') + '>수정 요청</option><option value="ok"' + (x.st === 'ok' ? ' selected' : '') + '>문제없음</option></select></td>' : '') + '<td class="c1"><span class="tag ' + (x.sev === 'fix' ? 'fix">교정 필요' : 'chk">확인 필요') + '</span></td><td class="c2">' + esc(x.cat) + '</td><td class="w">' + (x.cat === '분량' ? '(초과 부분)' : esc(x.word.replace(/\n/g, '↵') || '')) + '</td><td class="ms">' + esc(x.msg) + '</td><td class="fx">' + (x.fix === null ? '' : (x.fix === '' ? '(삭제)' : esc(x.fix.replace(/ /g, '␣')))) +
-      (withApply && x.alts ? '<div class="alts"><span class="lbl">바꿀 말 고르기</span>' + x.alts.map(function (a, k) { return '<button class="chip alt" data-alt="' + i + '|' + k + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '') + '</td>' +
-      (withApply ? '<td style="white-space:nowrap">' + (x.fix !== null ? '<button class="btn ghost sm" data-apply="' + i + '">적용</button>' : '') + (x.cat === '오타 의심' ? ' <button class="btn ghost sm" data-word="' + esc(x.word) + '">등록</button>' : '') + '</td>' : '') + '</tr>';
+      (x.alts ? (withApply === true ? '<div class="alts"><span class="lbl">바꿀 말 고르기</span>' + x.alts.map(function (a, k) { return '<button class="chip alt" data-alt="' + i + '|' + k + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '<div class="alts"><span class="lbl">바꿀 말 후보</span> ' + x.alts.map(esc).join(' / ') + '</div>') : '') + '</td>' +
+      (withApply ? '<td style="white-space:nowrap">' + (withApply === true && x.fix !== null ? '<button class="btn ghost sm" data-apply="' + i + '">적용</button>' : '') + (x.cat === '오타 의심' ? ' <button class="btn ghost sm" data-word="' + esc(x.word) + '">등록</button>' : '') + '</td>' : '') + '</tr>';
   });
   return h + '</tbody></table>';
 }
@@ -3627,10 +3627,9 @@ function recHTML(r) {
   if (open) {
     var fixable = res.issues.filter(function (x) { return x.fix !== null; }).length;
     h += '<div class="body"><div class="text" data-role="text">' + annotate(r.text, res.issues.filter(function (x) { return x.st !== 'ok'; })) + '</div>' +
-      '<div class="acts"><button class="btn sm" data-act="fixall"' + (fixable ? '' : ' disabled') + '>교정안 모두 적용 (' + fixable + ')</button>' +
-      '<button class="btn ghost sm" data-act="allok">확인 필요 모두 문제없음</button><button class="btn ghost sm" data-act="edit">직접 고치기</button><button class="btn ghost sm" data-act="copy">본문 복사</button>' +
-      (r.text !== r.orig ? '<button class="btn ghost sm" data-act="revert">원문으로 되돌리기</button>' : '') + '<span class="sp"></span><span class="lbl">표시된 곳에 마우스를 올리면 설명이 보임</span></div>' +
-      byteHelp(r.text, res.limit) + issueTable(res.issues, true, true) + '</div>';
+      '<div class="acts"><button class="btn ghost sm" data-act="allok">확인 필요 모두 문제없음</button><button class="btn ghost sm" data-act="copy">본문 복사</button>' +
+      (r.text !== r.orig ? '<button class="btn ghost sm" data-act="revert">원문으로 되돌리기</button>' : '') + '<span class="sp"></span><span class="lbl">고치는 것은 나이스에서. 여기서는 지적마다 처리만 고르기</span></div>' +
+      byteHelp(r.text, res.limit) + issueTable(res.issues, 'reg', true) + '</div>';
   }
   return h + '</article>';
 }
