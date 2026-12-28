@@ -419,7 +419,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.8</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.9</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -542,7 +542,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.12.24.8 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.12.24.9 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -4373,27 +4373,80 @@ var mPend = null;
 function mSave() { try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch (e) { toast('브라우저 저장 공간이 부족해 자동 저장하지 못함'); } }
 
 /* 학번, 이름, 내용 칸 찾기: 제목 줄의 낱말을 넉넉하게 봄 */
-function mParse(aoa) {
-  var hi = -1, H = [];
-  for (var r = 0; r < Math.min(aoa.length, 15); r++) {
-    var cs = aoa[r].map(function (c) { return String(c).replace(/\s/g, ''); });
-    if (cs.some(function (c) { return /내용|특기사항|세특|본문|종합의견|기재/.test(c); }) && cs.some(function (c) { return /학번|이름|성명|번호/.test(c); })) { hi = r; H = cs; break; }
+/* 선생님마다 다른 엑셀 양식을 넓게 읽기
+   - 제목 줄을 1~20줄 안에서 찾음(낱말 뜻으로 점수 매김). 제목 줄이 없으면 칸의 생김새로 짐작
+   - 학번: 학번 칸, 학년+반+번호 칸, 5/1, 1-5-1, 1학년 5반 1번 꼴 모두
+   - 이름: 이름 칸이 없고 '1501 김가온'처럼 한 칸에 있으면 나눔
+   - 내용: 제목으로 못 찾거나 후보가 여럿이면 긴 글이 많은 칸. pick으로 칸을 직접 고를 수 있음 */
+function mNorm(c) { return String(c == null ? '' : c).replace(/_x000D_/g, '').replace(/[\s()（）\[\]*·.:_\-/]/g, ''); }
+var M_RE = {
+  sid: /^(학번|학생번호|학적번호)$/, g: /^학년$/, c: /^(반|학급)$/, n: /^(번호|번|출석번호|학생번)$/, gcn: /^(학년반번호|반번호|학반번|학년반번)$/,
+  name: /^(이름|성명|학생명|학생이름|학생성명|성함|학생)$/,
+  text: /(내용|세특|세부능력|특기사항|기재|본문|종합의견|행특|행동특성|작성|서술|문장|최종|수정본|초안|기록|활동|자율|동아리|진로|교과)/
+};
+function mLong(v) { v = String(v == null ? '' : v).trim(); return v.length >= 25 && /[가-힣]/.test(v) && /[가-힣]{2,}[.]|함|임|음|됨/.test(v); }
+function mSidFrom(v) {
+  v = String(v == null ? '' : v).trim().replace(/\.0+$/, ''); if (!v) return '';
+  if (/^\d{4,5}$/.test(v)) return v;
+  var m = v.match(/^(\d)\D+(\d{1,2})\D+(\d{1,2})\D*$/); if (m) return m[1] + m[2] + m[3].padStart(2, '0');   /* 1-5-1, 1학년 5반 1번 */
+  m = v.match(/^(\d{1,2})\s*[\/\-]\s*(\d{1,2})$/); if (m) return m[1] + m[2].padStart(2, '0');                 /* 5/1 → 501 (학년은 모름) */
+  return v;
+}
+function mParse(aoa, pick) {
+  aoa = aoa.filter(function (r) { return r && r.some(function (c) { return String(c).trim(); }); });
+  if (!aoa.length) return { recs: [], cols: [] };
+  var width = Math.max.apply(null, aoa.map(function (r) { return r.length; }));
+  /* 1) 제목 줄 찾기 */
+  var hi = -1, best = 0;
+  for (var r = 0; r < Math.min(aoa.length, 20); r++) {
+    var cs = aoa[r].map(mNorm), sc = 0;
+    if (cs.some(function (c) { return M_RE.name.test(c); })) sc += 2;
+    if (cs.some(function (c) { return M_RE.sid.test(c) || M_RE.n.test(c) || M_RE.gcn.test(c); })) sc += 2;
+    if (cs.some(function (c) { return c.length <= 20 && M_RE.text.test(c); })) sc += 2;
+    if (aoa[r].some(mLong)) sc -= 3;   /* 긴 글이 든 줄은 제목 줄이 아님 */
+    if (sc > best) { best = sc; hi = r; }
   }
-  if (hi < 0) throw new Error("첫 줄 근처에서 '학번', '이름', '내용' 제목 칸을 찾지 못함");
+  if (best < 4) hi = -1;
+  var H = hi >= 0 ? aoa[hi].map(mNorm) : [];
+  var data = aoa.slice(hi + 1);
   var f = function (re) { for (var i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
-  var cSid = f(/^학번$/), cG = f(/^학년$/), cC = f(/^반$/), cN = f(/^(번호|번)$/), cName = f(/이름|성명/);
-  var cText = f(/^(내용|본문|특기사항|기재내용)$/); if (cText < 0) cText = f(/내용|특기사항|세특|본문|종합의견|기재/);
-  var out = [];
-  for (var k = hi + 1; k < aoa.length; k++) {
-    var row = aoa[k] || [], t = String(row[cText] || '').replace(/\r\n?/g, '\n').trim();
-    if (!t) continue;
-    var sid = cSid >= 0 ? String(row[cSid]).trim() : '';
-    if (!sid && cN >= 0 && String(row[cN]).trim()) sid = (cG >= 0 ? String(row[cG]).trim() : '') + (cC >= 0 ? String(row[cC]).trim() : '') + String(row[cN]).trim().padStart(2, '0');
-    var name = cName >= 0 ? String(row[cName]).trim() : '';
-    if (/^예시/.test(sid + name)) continue;
-    out.push({ sid: sid.replace(/\.0+$/, ''), name: name, text: t });
+  var cSid = f(M_RE.sid), cG = f(M_RE.g), cC = f(M_RE.c), cN = f(M_RE.n), cGCN = f(M_RE.gcn), cName = f(M_RE.name);
+  /* 2) 내용 칸 후보: 긴 글이 든 칸 */
+  var cols = [];
+  for (var ci = 0; ci < width; ci++) {
+    var cnt = 0, len = 0;
+    data.forEach(function (row) { var v = String(row[ci] == null ? '' : row[ci]); if (mLong(v)) { cnt++; len += v.length; } });
+    if (cnt) cols.push({ idx: ci, label: (H[ci] ? String(aoa[hi][ci]).replace(/\s+/g, ' ').trim() : '') || (String.fromCharCode(65 + (ci % 26)) + '열'), cnt: cnt, len: len, hdr: H[ci] && M_RE.text.test(H[ci]) ? 1 : 0, fin: /최종|수정|완성/.test(H[ci] || '') ? 1 : 0 });
   }
-  return out;
+  cols.sort(function (a, b) { return (b.fin - a.fin) || (b.hdr - a.hdr) || (b.cnt - a.cnt) || (b.len - a.len); });
+  if (!cols.length) throw new Error('긴 글(서술 내용)이 들어 있는 칸을 찾지 못함');
+  var cText = cols[0].idx;
+  if (pick != null) { var pc = cols.filter(function (c) { return c.label === pick; })[0]; if (pc) cText = pc.idx; }
+  /* 3) 이름, 학번 칸을 제목으로 못 찾았으면 생김새로 짐작 */
+  function guess(test, skip) {
+    var bi = -1, bc = 0;
+    for (var ci = 0; ci < width; ci++) { if (skip.indexOf(ci) >= 0) continue; var c = 0; data.forEach(function (row) { if (test(String(row[ci] == null ? '' : row[ci]).trim())) c++; }); if (c > bc) { bc = c; bi = ci; } }
+    return bc >= Math.max(1, data.length * 0.4) ? bi : -1;
+  }
+  if (cName < 0) cName = guess(function (v) { return /^[가-힣]{2,5}$/.test(v); }, [cText]);
+  var mixed = -1;   /* '1501 김가온'처럼 학번과 이름이 한 칸 */
+  if (cName < 0) mixed = guess(function (v) { return /^\d{3,5}\s*[가-힣]{2,5}$/.test(v); }, [cText]);
+  if (cSid < 0 && cN < 0 && cGCN < 0 && mixed < 0) cSid = guess(function (v) { return /^\d{4,5}(\.0+)?$/.test(v) || /^\d\D+\d{1,2}\D+\d{1,2}\D*$/.test(v) || /^\d{1,2}\s*[\/\-]\s*\d{1,2}$/.test(v); }, [cText, cName]);
+  var out = [];
+  data.forEach(function (row) {
+    var t = String(row[cText] == null ? '' : row[cText]).replace(/_x000D_/g, '').replace(/\r\n?/g, '\n').trim();
+    if (!t || !/[가-힣]/.test(t)) return;
+    var sid = '', name = '';
+    if (mixed >= 0) { var mm = String(row[mixed]).trim().match(/^(\d{3,5})\s*([가-힣]{2,5})$/); if (mm) { sid = mm[1]; name = mm[2]; } }
+    if (!sid && cSid >= 0) sid = mSidFrom(row[cSid]);
+    if (!sid && cGCN >= 0) sid = mSidFrom(row[cGCN]);
+    if (!sid && cN >= 0 && String(row[cN]).trim()) sid = (cG >= 0 ? String(row[cG]).trim() : '') + (cC >= 0 ? String(row[cC]).trim() : '') + String(row[cN]).trim().replace(/\.0+$/, '').padStart(2, '0');
+    if (!name && cName >= 0) name = String(row[cName] == null ? '' : row[cName]).trim();
+    if (/^예시|^예\)|^보기/.test(sid + name) || /^예시/.test(t)) return;
+    if (M_RE.name.test(mNorm(name)) && M_RE.text.test(mNorm(t))) return;   /* 쪽마다 되풀이되는 제목 줄 */
+    out.push({ sid: sid.replace(/\.0+$/, ''), name: name, text: t });
+  });
+  return { recs: out, cols: cols.map(function (c) { return c.label; }), used: cols.filter(function (c) { return c.idx === cText; })[0].label };
 }
 function mSt(k) { var v = M.done[k]; return v === 1 || v === 'd' ? 'd' : v === 'ok' ? 'ok' : ''; }
 function mIssues(r) {
@@ -4407,12 +4460,12 @@ function mPick(f) {
     if (!f) return; var rd = new FileReader();
     rd.onload = function () {
       try {
-        var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' }), recs = [];
+        var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' }), recs = [], sheets = [], cols = [], used = '', errs = [];
         var isNeis = false;
-        wb.SheetNames.forEach(function (n) { var aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false }); if (neisHeader(aoa) || parseChangche(aoa) || parseSubject(aoa) || parseAreaList(aoa)) { isNeis = true; return; } try { recs = recs.concat(mParse(aoa)); } catch (e) { if (wb.SheetNames.length === 1) throw e; } });
-        if (isNeis && !recs.length) { if (confirm('나이스에서 내려받은 파일로 보입니다. 나이스 파일은 2번 담임 점검 탭에서 점검합니다. 그 탭으로 옮겨 점검할까요?')) { $('.tab[data-tab=file]').click(); readFile(f); } return; }
-        if (!recs.length) throw new Error('내용이 들어 있는 줄이 없음');
-        mPend = { name: f.name, recs: recs }; mRender(); toast(recs.length + '명 읽음. 영역을 고른 뒤 점검하기 누르기');
+        wb.SheetNames.forEach(function (n) { var aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false }); if (neisHeader(aoa) || parseChangche(aoa) || parseSubject(aoa) || parseAreaList(aoa)) { isNeis = true; return; } try { var p = mParse(aoa); if (p.recs.length) { recs = recs.concat(p.recs); sheets.push(aoa); p.cols.forEach(function (c) { if (cols.indexOf(c) < 0) cols.push(c); }); used = used || p.used; } } catch (e) { errs.push(n + ': ' + e.message); } });
+        if (isNeis && !recs.length) { if (confirm('나이스에서 내려받은 파일로 보입니다. 나이스 파일은 2번 담임 점검 탭에서 점검합니다. 그 탭으로 옮겨 점검할까요?')) { $('.mtab[data-main=neis]').click(); readFile(f); } return; }
+        if (!recs.length) throw new Error(errs[0] ? errs[0].replace(/^[^:]*: /, '') : '내용이 들어 있는 줄이 없음');
+        mPend = { name: f.name, recs: recs, sheets: sheets, cols: cols, used: used }; mRender(); toast(recs.length + '명 읽음 (' + used + ' 칸). 영역을 고른 뒤 점검하기 누르기');
       } catch (e) { alert('파일을 읽지 못했습니다: ' + e.message); }
     };
     rd.readAsArrayBuffer(f);
@@ -4422,8 +4475,9 @@ function mRender() {
   var areaSel = AREA_ORDER.map(function (a) { return '<option value="' + a + '"' + (M.area === a ? ' selected' : '') + '>' + AREAS[a].full + '</option>'; }).join('');
   var needSub = M.area === '교과' || M.area === '동아리';
   var h = '<div class="steps msteps">' +
-    '<div class="step"><div class="no">1</div><div class="t">엑셀 파일 올리기</div><div class="d">학번, 이름, 내용 칸이 있는 엑셀(.xlsx, .xls, .csv). 학번 대신 학년, 반, 번호 칸이어도 됨. 한 파일에는 한 영역의 글만.</div>' +
-    '<div class="drop" id="mDrop"><span class="big">여기에 끌어다 놓기</span><span>또는 눌러서 파일 선택</span></div><input type="file" id="mFile" accept=".xlsx,.xls,.csv" hidden><div class="lbl" id="mFileNote">' + (mPend ? esc(mPend.name) + ', ' + mPend.recs.length + '명 읽음' : (M.recs.length ? '지금 점검 중: ' + esc(M.fileName) + ', ' + M.recs.length + '명' : '')) + '</div></div>' +
+    '<div class="step"><div class="no">1</div><div class="t">엑셀 파일 올리기</div><div class="d">쓰시던 양식 그대로 올리면 됩니다(.xlsx, .xls, .csv). 긴 글이 든 칸을 내용으로, 학번이나 학년, 반, 번호와 이름 칸을 알아서 찾습니다. 글이 든 칸이 여럿이면 아래에서 고르세요. 한 파일에는 한 영역의 글만.</div>' +
+    '<div class="drop" id="mDrop"><span class="big">여기에 끌어다 놓기</span><span>또는 눌러서 파일 선택</span></div><input type="file" id="mFile" accept=".xlsx,.xls,.csv" hidden><div class="lbl" id="mFileNote">' + (mPend ? esc(mPend.name) + ', ' + mPend.recs.length + '명 읽음' + (mPend.recs.some(function (r) { return !r.name && !r.sid; }) ? ' (학번, 이름 칸을 찾지 못해 줄 번호로 표시)' : '') : (M.recs.length ? '지금 점검 중: ' + esc(M.fileName) + ', ' + M.recs.length + '명' : '')) + '</div>' +
+    (mPend && mPend.cols && mPend.cols.length > 1 ? '<label class="lbl" style="display:block;margin-top:6px">점검할 칸 <select id="mCol" style="margin-left:4px">' + mPend.cols.map(function (c) { return '<option' + (c === mPend.used ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' : '') + '</div>' +
     '<div class="step"><div class="no">2</div><div class="t">영역 고르고 점검하기</div><div class="d">영역에 따라 바이트 기준과 점검 규칙이 달라짐.</div>' +
     '<select id="mArea" style="width:100%;margin-bottom:6px">' + areaSel + '</select>' +
     '<input type="text" id="mSubj" placeholder="' + (M.area === '동아리' ? '동아리명' : '과목명') + ' (선택)" value="' + esc(M.subject || '') + '" style="width:100%;margin-bottom:8px"' + (needSub ? '' : ' hidden') + '>' +
@@ -4435,6 +4489,7 @@ function mRender() {
   var dz = $('#mDrop');
   dz.onclick = function () { $('#mFile').click(); };
   $('#mFile').onchange = function () { mPick(this.files[0]); this.value = ''; };
+  if ($('#mCol')) $('#mCol').onchange = function () { var pick = this.value, recs = []; mPend.sheets.forEach(function (aoa) { try { recs = recs.concat(mParse(aoa, pick).recs); } catch (e) { } }); mPend.recs = recs; mPend.used = pick; mRender(); toast(pick + ' 칸으로 ' + recs.length + '명 읽음'); };
   $('#mArea').onchange = function () { M.area = this.value; mSave(); var keep = $('#mSubj').value; mRender(); $('#mSubj').value = keep; if (M.recs.length && !mPend) mResults(); };
   $('#mSubj').oninput = function () { M.subject = this.value; mSave(); };
   $('#mRun').onclick = function () {
@@ -4450,6 +4505,7 @@ function mRender() {
 }
 function mResults() {
   var el = $('#mRes'); if (!el) return;
+  M.recs.forEach(function (r, i) { if (!r.sid && !r.name) r.name = (i + 1) + '번째 줄'; });
   var all = M.recs.map(function (r) { return { r: r, res: mIssues(r) }; });
   var nFix = 0, nChk = 0, nDone = 0, nOk = 0, nAll = 0;
   all.forEach(function (o) { o.res.issues.forEach(function (x) { nAll++; if (x.sev === 'fix') nFix++; else nChk++; var s = mSt(x.k); if (s === 'd') nDone++; else if (s === 'ok') nOk++; }); });
