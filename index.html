@@ -411,6 +411,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
 @media (max-width:700px){.mtab .ph{font-size:10.5px}}
 .mtab .ph mark.hl{background:linear-gradient(transparent 22%,#ffc4cf 22%,#ffc4cf 90%,transparent 90%);color:inherit;padding:0 4px;margin:0 2px;font-size:13.5px;font-weight:800}.mtab:not(.on) .ph mark.hl{background:linear-gradient(transparent 22%,#ffe0e6 22%,#ffe0e6 90%,transparent 90%)}
 .caution{margin:18px 0 6px;padding:12px 16px;border:1.5px solid #e0574f;border-radius:10px;background:#fff4f3;font-size:14px;line-height:1.65;color:var(--ink)}.caution b{display:block;color:#c9443c;font-size:15px;margin-bottom:2px}
+.btn.newchk{border:1.5px solid #e0574f;color:#c9443c;background:#fff;font-weight:700;padding:7px 14px;border-radius:999px;white-space:nowrap}.btn.newchk:hover{background:#fff1f0}.drop.flash{outline:3px solid #e0574f;outline-offset:3px;transition:outline .2s}
 </style>
 </head>
 <body>
@@ -418,7 +419,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.7</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.8</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -541,7 +542,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.12.24.7 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.12.24.8 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -3586,6 +3587,15 @@ function recheck(r) { r.res = checkText(r.text, r.area, S.settings); decorate(r)
 
 /* ---------- 파일 점검 화면 ---------- */
 var F = { area: '', state: '', cat: '', q: '' };
+function neisReset() {
+  if (!confirm('지금 결과와 처리 표시를 지우고 새 파일을 점검할까요?\n필요하면 먼저 「점검 결과 엑셀」을 받아 두세요.')) return;
+  S.recs = []; S.dec = {}; S.fileName = '';
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) { }
+  renderFile();
+  $('#btnExport').disabled = true; $('#btnWork').disabled = true;
+  var d = $('#drop'); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.classList.add('flash'); setTimeout(function () { d.classList.remove('flash'); }, 1600); }
+  toast('새 파일을 올려 주세요');
+}
 function renderFile() {
   var out = $('#fileOut');
   if (!S.recs.length) { out.innerHTML = '<div class="empty">나이스에서 받은 엑셀 파일을 올리면 여기에 결과가 나타납니다.</div>'; $('#nFile').textContent = ''; return; }
@@ -3605,7 +3615,7 @@ function renderFile() {
     '<span class="it">교정 필요 <b class="f">' + fmt(nFix) + '</b>곳 (기록 ' + fmt(recFix) + '건)</span>' +
     '<span class="it">확인 필요 <b class="c">' + fmt(nChk) + '</b>곳</span>' +
     '<span class="it">이상 없음 <b class="o">' + fmt(recOk) + '</b>건</span>' +
-    (over ? '<span class="it">분량 초과 <b class="f">' + fmt(over) + '</b>건</span>' : '') + '</div>';
+    '<span class="sp" style="flex:1"></span><button class="btn newchk" id="neisNew">↺ 새 파일 점검하기</button></div>';
   h += '<div class="filters">' +
     '<label>영역 <select id="fArea"><option value="">전체</option>' + areasPresent.map(function (a) { return '<option value="' + a + '"' + (F.area === a ? ' selected' : '') + '>' + AREAS[a].label + '</option>'; }).join('') + '</select></label>' +
     '<label>상태 <select id="fState"><option value="">전체</option><option value="fix"' + (F.state === 'fix' ? ' selected' : '') + '>교정 필요 있음</option><option value="chk"' + (F.state === 'chk' ? ' selected' : '') + '>확인 필요만 있음</option><option value="ok"' + (F.state === 'ok' ? ' selected' : '') + '>이상 없음</option></select></label>' +
@@ -3614,6 +3624,7 @@ function renderFile() {
     '<span class="sp"></span><button class="btn ghost sm" id="openAll">모두 펼치기</button><button class="btn ghost sm" id="closeAll">모두 접기</button></div>';
   h += '<div id="recList"></div>';
   out.innerHTML = h;
+  $('#neisNew').onclick = neisReset;
   $('#fArea').onchange = function () { F.area = this.value; renderList(); };
   $('#fState').onchange = function () { F.state = this.value; renderList(); };
   $('#fCat').onchange = function () { F.cat = this.value; renderList(); };
@@ -4444,7 +4455,7 @@ function mResults() {
   all.forEach(function (o) { o.res.issues.forEach(function (x) { nAll++; if (x.sev === 'fix') nFix++; else nChk++; var s = mSt(x.k); if (s === 'd') nDone++; else if (s === 'ok') nOk++; }); });
   var clean = all.filter(function (o) { return !o.res.issues.length; }).length;
   var h = '<div class="summary"><span><b>' + all.length + '</b>명 ' + esc(AREAS[M.area].full) + (M.subject ? ' ' + esc(M.subject) : '') + '</span><span><span class="tag fix">교정 필요</span> ' + nFix + '곳</span><span><span class="tag chk">확인 필요</span> ' + nChk + '곳</span><span>처리 <b>' + (nDone + nOk) + '</b> / ' + nAll + ' (수정함 ' + nDone + ', 문제없음 ' + nOk + ')</span><span>이상 없음 ' + clean + '명</span>' +
-    '<span class="sp" style="flex:1"></span><select id="mFilter"><option value="all"' + (M.filter === 'all' ? ' selected' : '') + '>모두 보기</option><option value="left"' + (M.filter === 'left' ? ' selected' : '') + '>남은 것만</option></select></div>';
+    '<span class="sp" style="flex:1"></span><button class="btn newchk" id="mNew">↺ 새 파일 점검하기</button><select id="mFilter"><option value="all"' + (M.filter === 'all' ? ' selected' : '') + '>모두 보기</option><option value="left"' + (M.filter === 'left' ? ' selected' : '') + '>남은 것만</option></select></div>';
   all.forEach(function (o, ri) {
     var r = o.r, is = o.res.issues, left = is.filter(function (x) { return !mSt(x.k); });
     if (M.filter === 'left' && !left.length) return;
@@ -4465,6 +4476,7 @@ function mResults() {
   if (M.filter === 'left' && nDone + nOk === nAll && nAll) h += '<div class="empty">남은 지적이 없습니다.</div>';
   el.innerHTML = h;
   $('#mFilter').onchange = function () { M.filter = this.value; mSave(); mResults(); };
+  $('#mNew').onclick = function () { if (!confirm('지금 결과와 처리 표시를 지우고 새 파일을 점검할까요?\n필요하면 먼저 「점검 결과 엑셀」을 받아 두세요.')) return; M.recs = []; M.done = {}; M.fileName = ''; mPend = null; mSave(); mRender(); var d = $('#mDrop'); if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'center' }); d.classList.add('flash'); setTimeout(function () { d.classList.remove('flash'); }, 1600); } toast('새 파일을 올려 주세요'); };
   $$('button[data-k]', el).forEach(function (c) { c.onclick = function () { var k = c.dataset.k; if (mSt(k) === c.dataset.v) delete M.done[k]; else M.done[k] = c.dataset.v; mSave(); var y = window.scrollY; mResults(); window.scrollTo(0, y); }; });
 }
 function mExport() {
