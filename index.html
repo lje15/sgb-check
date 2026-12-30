@@ -419,7 +419,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
   <div class="mast">
     <div class="top">
       <div>
-        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.24.9</div>
+        <div class="kicker">학교생활기록부 서술형 항목 점검 2026.12.29.4</div>
         <h1>생기부 셀프 <em>점검</em></h1>
       </div>
       <div class="note">교과세특, 자율, 동아리, 진로, 행동특성 및 종합의견<br><b>모든 점검은 이 브라우저 안에서만 처리, 외부 전송 없음</b><br><span id="spellNote">맞춤법 사전 불러오는 중</span></div>
@@ -435,7 +435,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
         <div><h4>한계</h4><ul>
           <li>AI가 아니라 정해진 규칙과 사전으로 점검하므로 형식과 구조만 잡아냄: 특수문자, 수학 기호와 단위 기호, 소괄호, 따옴표, 영어, 띄어쓰기, 자주 틀리는 표기, 분량, 학교 지정 낱말, 지역명과 기관명, 브랜드명, 학생 시점 어미, 학생 간 문장 겹침 등.</li>
           <li>문장의 뜻을 따져야 하는 것은 잡지 못함: 문맥상 어색한 표현, 조사와 서술어의 호응, 되/돼처럼 뜻에 따라 갈리는 맞춤법, 사실과 다른 내용, 활동과 평가의 적절성.</li>
-          <li>부정적 표현처럼 문맥이 필요한 항목은 낱말을 기준으로 찾기 때문에 잘못 잡거나 놓칠 수 있음. 그래서 확인 필요로 따로 표시함.</li>
+          <li>부정적 표현처럼 문맥이 필요한 항목은 낱말과 문장의 꼴을 기준으로 찾기 때문에 잘못 잡거나 놓칠 수 있음. 그래서 확인 필요로 따로 표시함.</li>
           <li>지적이 없다고 문제가 없다는 뜻은 아님. 최종 판단과 수정은 교사의 몫.</li>
         </ul></div>
       </div>
@@ -542,7 +542,7 @@ table.miss tr.okr td:not(.mst){color:var(--faint)}
     <div class="rules" id="rulesBox"></div>
   </section>
 
-  <footer><span>생기부 셀프 점검 2026.12.24.9 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
+  <footer><span>생기부 셀프 점검 2026.12.29.4 · 점검 결과는 확인을 돕는 보조 자료이며 최종 판단은 교사의 몫</span><span class="maker">만든이 : 이지은T</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -2386,7 +2386,33 @@ var REPORT = /(밝힘|밝혔|소감|발표함|발표했|서술함|서술했|언�
 var NEG_BEHAVIOR = ['무단결석', '무단지각', '무단조퇴', '무단결과', '징계', '선도위원회', '문제아', '지각', '결석', '조퇴', '불성실', '성실하지', '산만', '소극적', '부족', '미흡', '게으', '나태', '무기력', '반항', '거짓말', '태만', '방해', '떠들', '졸거나', '졸기', '졸았', '졸고', '잠을 자', '엎드려', '무관심', '미제출', '저조', '부진', '못함', '못하였', '못했', '실수가 잦', '어려움을 겪', '서툴', '서투', '약점', '단점', '아쉬운 점', '소홀', '의존적', '미숙'];
 /* 수업 주제로도 흔히 쓰이는 낱말: 교과세특에서는 빼고 창체, 행특에서만 확인 */
 var NEG_TOPIC = ['학교폭력', '폭력', '욕설', '흡연', '음주', '절도', '따돌림', '불량', '부정적', '충동적', '공격적', '예민', '이기적', '고집', '불만', '갈등', '다툼', '싸움', '말썽', '불안정', '기복', '실패'];
-var NEG_AFTER = { '지각': /^\s?(변동|판|운동|구조|평형|열류|의 ?(구조|변동|운동|두께|형성)|[이을] ?형성|과 ?(맨틀|원시|핵|해양|대기))/ };
+/* 문장의 꼴로 드러나는 부정: [정규식, 까닭, 창체와 행특에서만 볼 것인지] */
+var NEG_FORM = [
+  [/(집중|참여|협력|협조|제출|준비|노력|경청|이행|적응|충실|꾸준|원만|활발|적극적이|능숙|어울리|지키|챙기|듣|완성|마무리)(하지|되지|지)(는|도)? ?(않음|않았음|않은 편임|않는 편임|못함|못했음|못하는 편임|(않는|못하는|않은|못한) (모습|태도|경향)(을 보임|이 보임|이 있음|이 관찰됨|임)?)$/, '하지 않거나 못한 것으로 맺은 문장'],
+  [/(성적|태도|결과|성취도|참여도|관계)(이|가) (좋|높|바람직하)지 ?(않음|않았음|못함|못했음)$/, '하지 않거나 못한 것으로 맺은 문장'],
+  [/(에|수준에|정도에) ?(그침|그쳤음|머무름|머물렀음)$/, '한계를 드러내며 맺은 문장'],
+  [/(아쉬움(이 (있음|남음|있었음|남았음|큼))?|아쉬웠음|아쉬운 모습(을 보임|임)?)$/, '아쉬움으로 맺은 문장'],
+  [/(노력|보완|개선|지도|관심|연습|주의|격려|배려|집중|관리|훈련|습관|태도|자세)(이|가) (더 |더욱 |좀 더 |많이 |꾸준히 |지속적으로 )?(필요함|필요해 보임|필요한 학생임|요구됨|요망됨|필요하다고 (봄|판단됨))$/, '조언이나 지적으로 맺은 문장'],
+  [/[가-힣]*(할|될|을|기를|일|볼|갈|줄|길|킬|힐) 필요가 (있음|있어 보임|있다고 (봄|판단됨))$/, '조언이나 지적으로 맺은 문장'],
+  /* 넷째 값 1: 뒤에 '~으나', '보완' 등이 와도 거르지 않음 (부정이 앞에 그대로 남는 꼴) */
+  [/([가-힣]*(할|될|을|기를|일|볼|갈|줄|길) 필요가 있|(연습|노력|보완|개선)이 필요하)(으나|으며|지만|고|며|나)(?!.*(주장|발표|제안|강조|설명|제시|서술|밝히|밝힘|짚|분석|지적|깨달|인식|이해하))/, '조언이나 지적이 든 문장', 0, 1],
+  [/(완성도|이해도|참여도|성취도|집중도|정확도|정확성|전달력|성취 ?수준|학업 ?수준|의욕|자신감)(이|가) (다소 |조금 |매우 |많이 )?(낮음|낮았음|떨어짐|떨어졌음|약함|낮은 편임|떨어지는 편임)$/, '모자란 점으로 맺은 문장'],
+  [/(부족|미흡|서툴|소극적|산만)[^.]{0,30}(보완|극복|개선|고치|고쳐)[가-힣 ]{0,5}(다면|면 )/, '아직 고치지 못한 단점으로 읽힐 수 있음', 0, 1],
+  [/(성적|점수|실력|성취도)[^,.]{0,8}(좋은|높은|뛰어난|우수한) 편은 아니/, '모자란 점을 먼저 밝힌 문장', 0, 1],
+  [/((성적|점수|결과|성과)[^.]{0,14}(나오지|보이지|오르지) 않[^.]{0,8}안타까|(나오지|오르지) 않아 [가-힣 ]{0,8}(고민|속상|걱정)[가-힣]{0,3}함$)/, '모자란 점을 드러낸 문장', 0, 1],
+  [/[가-힣]*(다면|(익히|높이|다듬으|갖추|기르|키우|더하|보완하|노력하|연습하|활용하)면) [^.]{0,45}((기대됨|기대함)$|(향상|개선|발전|성장)될 (것|수)[가-힣 ]*(보임|기대됨|기대함|판단됨|예상됨|있음)$|(것으로|것이라) ?(보임|기대됨|기대함|판단됨|예상됨)$|것으로 (보이|기대되|예상되)(며|고|나))/, '조건을 단 기대로, 지금은 모자라다는 뜻으로 읽힐 수 있음', 0, 1],
+  [/(말 ?수가 (많지 않|적|없|거의 없)|말이 (없는|적은|많은 편이 아니|많지 않)|낯을 (많이 |다소 |조금 )?가리|내성적(?!이지 ?않)|숫기가 적)/, '소극적인 성격으로 읽힐 수 있음', 1, 1],
+  [/다소 (집중|노력|참여|성실|적극)/, '돌려 말한 부정으로 읽힐 수 있음', 0, 1],
+  [/(욱하는|숫기가 없|어느 정도(의|는) [가-힣 ]{0,10}(할 줄|형성|유지))/, '부정적으로 읽힐 수 있는 성격 서술', 1, 1],
+  [/(하기를|하길|되기를|되길|주기를|주길|가기를|가길|갖기를|갖길|보기를|보길|했으면|됐으면|으면|면) ?(바람|바람직함|바랐음|희망함|권함|권장함|좋겠음)$/, '조언이나 지적으로 맺은 문장'],
+  [/(마음만 먹으면|하려고만 하면|노력만 하면|노력하면|열심히만 하면|조금만 더|집중하면|시켜야만|지시해야만|말해야만)/, '돌려 말한 부정으로 읽힐 수 있음'],
+  [/((좋아하는|관심 ?있는|흥미 ?있는|자신 ?있는) ?[가-힣]* ?(과목|분야|활동|일|것|수업|주제)(에|에서|에는|에서는)?만|(시키는|주어진|맡은|지시한|정해진) ?(일|것|과제|역할|양)만)/, '돌려 말한 부정으로 읽힐 수 있음'],
+  [/(자리를 (자주 |종종 |가끔 )?(비움|비우|이탈)|(제출|등교|제출 기한|과제)(이|가) (자주 |종종 )?늦|기한을 (넘기|넘겨|지키지)|딴짓|잡담|(지적|주의|꾸중)(을|를) (자주 |종종 |여러 번 )?(받|들)|말대꾸|핑계|변명|마지못해|귀찮|대충|건성|쉽게 포기|포기하는 (모습|경향|태도)|집중력이 (짧|낮|약|떨어)|집중력이 흐트러)/, '부정적으로 읽힐 수 있는 행동 서술'],
+  [/(다소|약간|조금|지나치게|지나칠 정도로|너무|가끔|간혹|때때로|종종) (느리|느린|낮|늦|급하|급한|성급|거칠|거친|강하|강한|고지식|완고|예민|덤벙|서두르|흥분|감정적|수동적|독단적|직설적|말이 많|장난)/, '돌려 말한 부정으로 읽힐 수 있음', 1],
+  [/(자기중심적|독단적|고집스|고집이|짜증|무례|버릇없|수동적|감정적으로|주장이 (매우 |너무 |지나치게 )?강(?!점)|주장을 굽히지|타협하지|눈치를 (보|살피)|억지로|제멋대로|덤벙)/, '부정적으로 읽힐 수 있는 성격 서술', 1]
+];
+var NEG_BEFORE = { '반항': /일$/, '지각': /[가-힣]$/ };
+var NEG_AFTER = { '부정적': /^분/, '거짓말': /^ ?탐지/, '결석': /^(을|를)? ?(없애|제거|치료|파쇄|성분)|^증/, '방해': /^(죄|하는 (방향|힘|요인|물질))/, '단점': /^(으로|을|과|이) ?(제시|꼽|정리|비교|분석|설명|들|짚|장점|버려)/, '어려움을 겪': /^[은었]+ ?(경험|까닭|이유)/,  '지각': /^\s?(변동|판|운동|구조|평형|열류|의 ?(구조|변동|운동|두께|형성)|[이을] ?형성|과 ?(맨틀|원시|핵|해양|대기))/ };
 /* 자주 쓰는 영문 약어의 우리말 (국립국어원 다듬은 말, 표준 용어 기준) */
 var EN_KO = { LED: ['발광 다이오드'], OLED: ['유기 발광 다이오드'], LCD: ['액정 디스플레이'], IOT: ['사물 인터넷'], VR: ['가상 현실'], AR: ['증강 현실'], GPS: ['위성 위치 확인 시스템', '위치 정보'], DNA: ['유전자', '디옥시리보핵산'], RNA: ['리보핵산'], CPU: ['중앙 처리 장치'], GPU: ['그래픽 처리 장치'], USB: ['이동식 저장 장치'], QR: ['정보무늬'], UI: ['사용자 환경'], UX: ['사용자 경험'], DIY: ['손수 제작'], GDP: ['국내 총생산'], ESG: ['환경 사회 지배 구조'], UN: ['국제 연합'], WHO: ['세계 보건 기구'], OECD: ['경제 협력 개발 기구'], PET: ['페트'], API: ['응용 프로그램 인터페이스'], OS: ['운영 체제'], CHATGPT: ['생성형 인공지능'], GPT: ['생성형 인공지능'], CCTV: ['폐쇄 회로 텔레비전'], PH: ['수소 이온 농도'], MBTI: ['성격 유형 검사'], HP: ['체력'], MP: ['마력'], NPC: ['게임 속 등장인물'] };
 /* 영문 뒤 조사를 우리말 받침에 맞게 고치기: LED로 → 발광 다이오드로 */
@@ -2619,7 +2645,7 @@ function negativeInContext(text, idx, w, sents) {
   if (/^[가-힣]{0,6}(으나|었으나|았으나|였으나|했으나|지만|었지만|았지만|였지만|했지만|음에도|는데도|더라도|던)/.test(after)) return false;
   if (/(보완|극복|개선|딛고|이겨 ?내|이겨냄|성장|향상|나아지|나아짐|변화|바꾸|바꿈|고쳐|고침|발전|해결)/.test(after)) return false;
   /* 다른 사람이나 주제를 꾸미는 경우: 어려움을 겪는 친구, 청소년의 수면 부족 문제 */
-  if (/^[가-힣]{0,2}(는|은|던|한|인)\s?(친구|사람|학생|이웃|이들|분|청소년|아동|어린이|노인|환자|주민|시민|국가|나라|기업|사회|계층|지역|인물|주인공)/.test(after)) return false;
+  if (/^[가-힣]{0,2}(는|은|던|한|인)\s?(친구|동료|급우|모둠원|사람|학생|이웃|이들|분|청소년|아동|어린이|노인|환자|주민|시민|국가|나라|기업|사회|계층|지역|인물|주인공)/.test(after)) return false;
   if (/(청소년|현대인|사람들|학생들|사회|국민|어린이|아동|노인|시민|인류|주인공|등장인물)의\s?([가-힣]+\s)?$/.test(before)) return false;
   if (/^[가-힣]{0,3}\s?(문제|현상|실태|원인|예방|지옥|캠페인)/.test(after) || /(을|를) ?주제로/.test(text.slice(st.s, st.e))) return false;
   /* 인용, 평가 대상: 간파하지 못했다는 점을 비판함 */
@@ -2649,12 +2675,23 @@ function checkText(text, area, settings) {
   /* 학교 규정(2026.12.): 도서명은 '도서명(저자)', 도서명(저자), '도서명', 도서명 모두 허용. 저자는 생략 가능.
      책 제목으로 보이는 따옴표와 괄호는 짚지 않음 */
   var BOOKPOS = {}, READ_AFTER = /^\s*(을|를|이라는|라는|이란|와|과|에서|의)?\s*(책|도서|소설|시집|작품)?\s*(을|를|에서|의)?\s*(읽|독서|탐독|완독|감상)/;
+  /* 노래, 시, 그림, 영화, 전시 등 작품 제목의 작은따옴표도 도서명처럼 허용 (2026. 12. 29.) */
+  var WORK = '(제목|노래|가곡|민요|동요|자작곡|창작곡|연주곡|곡|자작시|영화|드라마|뮤지컬|연극|오페라|전시회|전시|회화|조각|웹툰|애니메이션|다큐멘터리|교향곡|협주곡|작품)';
+  var WORK_AFTER = new RegExp('^\\s*((을|를)\\s*([가-힣]+(게|로|히|이|접|께)\\s)?(작곡|작사|편곡|창작|관람|시청|가창|연주|노래|부르|부름|불러|합창|낭송|낭독|공연)|(이라는|라는|이란|란|의)?\\s*(' + WORK.slice(1, -1) + '|시(?=[를의에 ])|그림(?=[을의에이])))');
+  var WORK_BEFORE = new RegExp('(' + WORK.slice(1, -1) + '|(^|[^가-힣])시|(^|[^가-힣])그림|시 창작 활동에서|시 쓰기 활동에서)(인|은|는)?\\s*$');
+  function isWork(q) {
+    var after = text.slice(q.e, q.e + 90), pre = text.slice(0, q.s), ln = pre.slice(Math.max(pre.lastIndexOf('. ') + 1, pre.length - 70));
+    if (WORK_AFTER.test(after) || WORK_BEFORE.test(ln)) return true;
+    if (/^\s*(을|를)\s*([가-힣]+\s)?제작/.test(after) && /(음악|노래|작곡|작사|(^|[^가-힣])곡|영화|뮤직|미술|회화|웹툰|애니메이션)/.test(ln)) return true;
+    var m = after.match(/^\s*(,|와|과)\s*[^'’‘.]{0,14}['‘][^'’‘]{1,40}['’]/);   /* 제목을 나란히 적은 경우 */
+    return !!m && WORK_AFTER.test(after.slice(m[0].length));
+  }
   function bookBefore(p) { return /(도서|책|소설|시집|전작|저서|신작|독서 활동에서|독서 시간에)\s*$/.test(text.slice(Math.max(0, p - 12), p)); }
   QS.spans.forEach(function (q) {
     if (q.k !== 'q' || "\"“”".indexOf(text[q.s]) >= 0) return;
     var inner = text.slice(q.s + 1, q.e - 1), after = text.slice(q.e, q.e + 24);
     var am = after.match(/^\s*\(([^()]{1,30})\)/);
-    if (/\([^()]{1,30}\)$/.test(inner) || am || READ_AFTER.test(after) || (am && READ_AFTER.test(after.slice(am[0].length))) || bookBefore(q.s)) {
+    if (/\([^()]{1,30}\)$/.test(inner) || am || READ_AFTER.test(after) || (am && READ_AFTER.test(after.slice(am[0].length))) || bookBefore(q.s) || isWork(q)) {
       BOOKPOS[q.s] = 1; BOOKPOS[q.e - 1] = 1;
       var m1 = inner.match(/\(([^()]{1,30})\)$/); if (m1) { var po = q.e - 1 - m1[0].length; BOOKPOS['p' + po] = 1; }
       if (am) BOOKPOS['p' + (q.e + am[0].indexOf('('))] = 1;
@@ -2703,7 +2740,7 @@ function checkText(text, area, settings) {
     else if (type === 'quote') {
       if (BOOKPOS[i] && QS.bad.indexOf(i) < 0) { i = j; continue; }
       if (QS.bad.indexOf(i) >= 0) add(i, j, 'fix', '작은따옴표', '짝이 맞지 않는 작은따옴표. 지우기', '');
-      else add(i, j, 'fix', '작은따옴표', '작은따옴표는 최대한 지양. 따옴표를 지우고 문장으로 이어 쓰기 (도서명을 감싼 따옴표는 허용)', '');
+      else add(i, j, 'fix', '작은따옴표', '작은따옴표는 최대한 지양. 따옴표를 지우고 문장으로 이어 쓰기 (도서명과 노래, 그림, 전시 등 작품 제목을 감싼 따옴표는 허용)', '');
     }
     else if (type === 'hanja') add(i, j, 'fix', '외국 문자', '한자 사용 불가. 한글로 쓰기');
     else if (type === 'kana') add(i, j, 'fix', '외국 문자', '외국 문자 사용 불가. 한글로 쓰기');
@@ -2952,13 +2989,48 @@ function checkText(text, area, settings) {
     });
   }
   var negList = area === '교과' ? NEG_BEHAVIOR : NEG_BEHAVIOR.concat(NEG_TOPIC);
+  var negHits = [];
+  /* 따옴표 안(작품 제목, 인용)에 든 말은 학생 서술이 아님 */
+  function inQuote(i, st) { return QS.spans.some(function (q) { return q.k === 'q' && q.s >= st.s && q.s < i && q.e > i && q.e - q.s <= 40; }); }
+  function sentAt(i) { return sents.filter(function (x) { return x.s <= i && x.e > i; })[0] || { s: 0, e: text.length }; }
   negList.forEach(function (w) {
     each(new RegExp(escRe(w), 'g'), function (m) {
       if (NEG_AFTER[w] && NEG_AFTER[w].test(text.slice(m.index + w.length, m.index + w.length + 8))) return;
       if (!negativeInContext(text, m.index, w, sents)) return;
-      var covered = issues.some(function (x) { return x.cat === '부정적 표현' && x.s <= m.index && x.e >= m.index + w.length; });
-      if (!covered) add(m.index, m.index + w.length, 'check', '부정적 표현', "부정적으로 읽힐 수 있는 표현 '" + w + "'. 학생의 성장 과정으로 서술한 것인지 확인");
+      if (NEG_BEFORE[w] && NEG_BEFORE[w].test(text.slice(Math.max(0, m.index - 6), m.index))) return;
+      if (inQuote(m.index, sentAt(m.index))) return;
+      /* 따옴표 없이 쓴 작품 제목: 사랑이란 거짓말에를 제작함 */
+      if (/^[가-힣 ]{0,10}(을|를) ?(직접 )?(제작|작곡|작사|편곡|창작|감상|가창|연주|노래|부르|부름|불러|합창|낭송)/.test(text.slice(m.index + w.length, m.index + w.length + 24))) return;
+      negHits.push({ s: m.index, e: m.index + w.length, w: w });
     });
+  });
+  /* 낱말이 아니라 문장의 꼴로 드러나는 부정: 문장마다 NEG_FORM을 대어 봄 */
+  sents.forEach(function (st) {
+    var body = text.slice(st.s, st.e).replace(/[\s.!?]+$/, '');
+    NEG_FORM.forEach(function (p) {
+      if (p[2] && area === '교과') return;
+      var m = body.match(p[0]); if (!m) return;
+      if (/^(유지|전공|연결|진학)[가-힣]*다면/.test(m[0])) return;   /* 지금 태도를 유지한다면, 전공한다면: 칭찬 */
+      if (inQuote(st.s + m.index, st)) return;
+      /* 교과에서 기능을 더 익히라는 조언(연습이 필요함, 익힌다면 기대됨)은 그대로 둠. 태도를 두고 한 말만 짚음 */
+      if (area === '교과' && /^조(언|건)/.test(p[1]) && !/(태도|자세(?!는 자연)|집중|참여|성실|습관|노력|관심|의욕|주의|경청|협력|협조|제출|끈기|책임)/.test(body)) return;
+      var after = body.slice(m.index + m[0].length);
+      if (!p[3] && /^[\s가-힣]{0,8}(지 ?않|지 ?말|없이)/.test(after)) return;   /* 쉽게 포기하지 않고, 대충 넘기지 않고 */
+      if (!p[3] && (/(으나|지만|음에도|는데도|더라도)/.test(after.slice(0, 15)) || /(보완|극복|개선|이겨 ?내|이겨냄|성장|향상|나아지|나아짐|변화|바꾸|바꿈|고쳐|고침|발전|해결)/.test(after))) return;
+      negHits.push({ s: st.s + m.index, e: st.s + m.index + m[0].length, w: m[0], why: p[1] });
+    });
+  });
+  /* 한 문장에 여럿이어도 지적은 하나. 표시는 마지막 부정 표현에, 엑셀에는 문장째 */
+  sents.forEach(function (st) {
+    var hs = negHits.filter(function (h) { return h.s >= st.s && h.s < st.e; }).sort(function (a, b) { return a.e - b.e || b.s - a.s; });
+    if (!hs.length) return;
+    var last = hs[hs.length - 1], names = [], why = '';
+    hs.forEach(function (h) { if (h.why) why = h.why; });
+    hs.forEach(function (h) { if (!hs.some(function (o) { return o !== h && o.s <= h.s && o.e >= h.e && o.w.length > h.w.length; }) && names.indexOf(h.w) < 0) names.push(h.w); });
+    hs.forEach(function (h) { if (h.s <= last.s && h.e >= last.e) last = h; });
+    var tail = text.slice(last.e, st.e).replace(/[\s.!?]/g, ''), ends = tail.length <= 6;
+    add(last.s, last.e, 'check', '부정적 표현', /^(조건을 단|소극적인 성격)/.test(why) ? why + ' (' + names.join(', ') + '). 그대로 둘지 확인' : (why ? why + '. ' : '') + (ends ? '부정으로 끝나는 문장' : '부정적 서술이 든 문장') + " (" + names.join(', ') + "). 학생의 성장 과정으로 서술한 것인지 확인");
+    issues[issues.length - 1].sent = text.slice(st.s, st.e).replace(/\n/g, ' ').trim();
   });
 
   /* 8. 기재 불가 */
@@ -3682,14 +3754,15 @@ function refreshRec(r) {
 function renderFileSummaryOnly() {
   var nFix = 0, nChk = 0, recFix = 0, recOk = 0, over = 0, students = {};
   S.recs.forEach(function (r) { students[r.sid + '|' + r.name] = 1; nFix += r.res.fixCount; nChk += r.res.checkCount; if (r.res.fixCount) recFix++; else if (!r.res.checkCount) recOk++; if (r.res.bytes > r.res.limit) over++; });
-  var sm = $('.summary'); if (!sm) return;
+  var sm = $('#fileOut .summary'); if (!sm) return;
   sm.innerHTML = '<span class="big">' + esc(S.fileName || '불러온 기록') + '</span>' +
     '<span class="it">학생 <b>' + fmt(Object.keys(students).length) + '</b>명, 기록 <b>' + fmt(S.recs.length) + '</b>건</span>' +
     '<span class="it">교정 필요 <b class="f">' + fmt(nFix) + '</b>곳 (기록 ' + fmt(recFix) + '건)</span>' +
     '<span class="it">확인 필요 <b class="c">' + fmt(nChk) + '</b>곳</span>' +
     '<span class="it">이상 없음 <b class="o">' + fmt(recOk) + '</b>건</span>' +
-    (over ? '<span class="it">분량 초과 <b class="f">' + fmt(over) + '</b>건</span>' : '') +
-    '<span class="it">보낼 수정 요청 <b>' + fmt(S.recs.reduce(function (a, r) { return a + r.res.reqCount; }, 0)) + '</b>건</span>';
+    '<span class="it">보낼 수정 요청 <b>' + fmt(S.recs.reduce(function (a, r) { return a + r.res.reqCount; }, 0)) + '</b>건</span>' +
+    '<span class="sp" style="flex:1"></span><button class="btn newchk" id="neisNew">↺ 새 파일 점검하기</button>';
+  $('#neisNew').onclick = neisReset;
 }
 function bindRec(r) {
   var el = $('.rec[data-k="' + r.key + '"]'); if (!el) return;
@@ -3886,6 +3959,7 @@ function mergeRuns(text, list) {
 function detailOf(text, x, limit) {
   if (x.cat === '분량') return '현재 ' + fmt(bytesOf(text)) + 'Byte, 기준 ' + fmt(limit) + 'Byte보다 ' + fmt(bytesOf(text) - limit) + 'Byte 많음';
   if (x.s < 0) return x.msg;
+  if (x.sent) return x.sent.length > 120 ? x.sent.slice(0, 118) + '…' : x.sent;
   var span = x.e - x.s > 40 ? [x.s, x.e] : phraseRange(text, x.s, x.e);
   var before = text.slice(span[0], span[1]).replace(/\n/g, ' ');
   if (span[1] - span[0] > 60) before = before.slice(0, 40) + '…';
@@ -4280,7 +4354,7 @@ function renderRules() {
     '<section><h3>구분의 뜻</h3><p><span class="tag fix">교정 필요</span> 반드시 고쳐야 하는 곳. 기준 초과, 문단 바꿈, 문단 번호(1., ①, 가.), 가운뎃점, 특수기호(%, &amp;, 물결표 등), 수학 기호(+, =, × 등), 단위 기호(cm, ℃ 등), 영문(도서명, 인물명 제외)과 영어 문장, 작은따옴표(도서명을 감싼 것은 허용)와 큰따옴표, 짝이 맞지 않는 소괄호, 브랜드명과 구체적인 기관명, 프로그래밍 언어와 도구 이름(파이썬, 아두이노, 바이브코딩 등), \'대회\'와 \'방과후\', 확실한 맞춤법 오류, 1인칭 서술, 학교 지정 변경 낱말이나 학생 시점 어미로 맺은 문장, 학교명과 대학명, 공인어학시험.</p>' +
     '<p><span class="tag chk">확인 필요</span> 최대한 줄이거나 교사가 판단할 곳. 도서명(저자)이 아닌 소괄호, 붙여 써도 맞춤법상 허용되는 보조 용언(해보다, 완성해냄, 놓여있음 등), 쉼표, 기재요령 허용 영문 목록의 영문(SNS, TV 등), 학생의 부정적 모습을 서술한 낱말(장단점, 방해하지 않도록, 어려움을 겪었으나 극복, 어려움을 겪는 친구, 한 번도 없음처럼 문맥상 부정이 아닌 경우는 제외), 기재 불가 항목 관련 낱말, 어미 혼용, 한 기록 안에서 3번 이상 쓴 꾸밈말(적극적으로, 다양한 등), 세 문장 연속 같은 끝맺음, 불필요한 주어(학생은, 그는).</p>' +
     '<p>잡지 못하는 것: 언론 보도로 학교를 짐작할 수 있는 행사나 사업 이름(학교를 알 수 있는 표현 칸에 직접 더하기), 우리말 속담의 전체 인용, 문맥상 어색한 표현.</p>' +
-    '<p>짚지 않는 것: 숫자, 도서명을 감싼 작은따옴표와 도서명(저자) 표기(예: \'돈의 심리학(모건 하우절)\'을 읽고, 학교 규정 2026.12.), 반장, 회장 임기 표시의 소괄호와 붙임표(예: (2026.03.01.-2026.08.17.)), 대문자로 시작하는 영문 도서명과 인물명(예: The Selfish Gene, Dawkins), 따옴표 안의 1인칭(도서명, 작품명 인용), 학교 지정 낱말과 학생 시점 표현이 문장 끝 서술어가 아닌 경우(예: 이해함을 보여줌, 깨달았음을 밝히고, 느꼈다고 발표함, 원리를 이해하고 적용함).</p>' +
+    '<p>짚지 않는 것: 숫자, 도서명과 작품 제목(노래, 시, 그림, 영화, 전시 등)을 감싼 작은따옴표, 도서명(저자) 표기(예: \'돈의 심리학(모건 하우절)\'을 읽고, 학교 규정 2026.12.), 반장, 회장 임기 표시의 소괄호와 붙임표(예: (2026.03.01.-2026.08.17.)), 대문자로 시작하는 영문 도서명과 인물명(예: The Selfish Gene, Dawkins), 따옴표 안의 1인칭(도서명, 작품명 인용), 학교 지정 낱말과 학생 시점 표현이 문장 끝 서술어가 아닌 경우(예: 이해함을 보여줌, 깨달았음을 밝히고, 느꼈다고 발표함, 원리를 이해하고 적용함).</p>' +
     '<p>학교 지정 변경 낱말: 신장함, 이해함, 고찰함, 깨달음, 알게 됨, 소감을 작성함, 체감함, 감상함, 습득함, 파악함. 이 낱말로 문장을 맺으면 교정 필요. 문장 중간에 들어간 경우(예: 이해함을 보여줌, 깨달은 점을 발표함)는 지적하지 않음. 다만 깨달음을 얻음, 교훈을 얻음, 감동을 받음처럼 학생의 속마음을 단정해 맺은 문장은 교정 필요. 보고서, 탐구 보고서, 수행평가는 사용 가능.</p>' +
     '<p>맞춤법은 자주 틀리는 표기 사전과 띄어쓰기 규칙으로만 점검하므로, 사전에 없는 오류와 문맥을 따져야 하는 띄어쓰기는 잡지 못함.</p></section>' +
     '<section><h3>맞는 낱말로 등록</h3><p>오타 의심으로 잘못 잡힌 낱말(전문 용어, 활동명 등). 쉼표로 구분. 결과 표의 등록 단추로도 추가됨.</p><textarea id="sWords">' + esc((st.userWords || []).join(', ')) + '</textarea></section>' +
